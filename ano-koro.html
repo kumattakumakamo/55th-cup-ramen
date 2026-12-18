@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>あの頃のカップ麺｜カップ麺55周年</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="page">
+  <div id="tabs"></div>
+
+  <header class="page-head">
+    <h1 class="t-page">あの頃のカップ麺</h1>
+  </header>
+
+  <div class="section" style="margin-top:16px">
+    <div class="timeline-peek" aria-label="年表のチラ見せ">
+      <p class="t-note">当時の写真や広告を、年に沿って並べた年表</p>
+      <div class="photos">
+        <span style="left:0;top:40px"></span><span style="left:20%;top:0"></span><span style="left:40%;top:60px"></span><span style="left:60%;top:-6px"></span><span style="left:80%;top:30px"></span>
+      </div>
+      <div class="line"></div>
+      <div class="ends"><span>1971</span><span>2026</span></div>
+    </div>
+    <a class="link-row" href="nenpyo.html"><span>年表を詳しく見る</span><span data-icon="arrow-right"></span></a>
+  </div>
+
+  <div class="section">
+    <div class="switch" role="tablist" aria-label="見方">
+      <button type="button" role="tab" data-view="decade" aria-selected="true">年代別</button>
+      <button type="button" role="tab" data-view="region" aria-selected="false">地域別</button>
+    </div>
+
+    <div id="view-decade"></div>
+
+    <div id="view-region" hidden>
+      <div class="map-box" id="map"><span class="hint">地域を押して選ぶ</span></div>
+      <h2 class="t-section" id="region-title" style="font-size:20px;margin-top:16px"></h2>
+      <div class="shelf-row" id="region-shelf"></div>
+      <h2 class="t-section" style="font-size:20px">全国で親しまれてきた一杯</h2>
+      <p class="t-note">地図で地域を選ぶと、上の棚が入れ替わる。全国の一杯はいつも出しておく</p>
+      <div class="shelf-row" id="national-shelf"></div>
+    </div>
+  </div>
+
+  <p class="credit">地図データ：@svg-maps/japan（CC BY 4.0, VictorCazanave）／アイコン：Lucide（ISC License）</p>
+</div>
+
+<div class="popup" id="popup" aria-hidden="true">
+  <div class="scrim" data-close></div>
+  <div class="track" id="popup-track" role="dialog" aria-modal="true" aria-label="一杯の詳しい紹介"></div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script src="js/ano-koro.js"></script>
+</body>
+</html>

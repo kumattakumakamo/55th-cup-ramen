@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>カップ麺の年表｜カップ麺55周年</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="page">
+  <div id="tabs"></div>
+
+  <header class="page-head">
+    <a class="back-link" href="ano-koro.html"><span data-icon="chevron-left"></span>あの頃のカップ麺へ戻る</a>
+    <h1 class="t-page" style="font-size:28px;margin-top:8px">カップ麺の年表</h1>
+    <p class="t-note" style="font-size:15px;margin-top:8px">1971年から今年まで、上から下へ時代が進みます。</p>
+  </header>
+
+  <div class="section" style="margin-top:24px" id="timeline"></div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script>
+  document.getElementById("tabs").outerHTML = renderTabs("ano");
+  document.getElementById("timeline").innerHTML = TIMELINE.map((t) => `
+    <div class="year-row">
+      <div class="year">${escapeHtml(t.year)}</div>
+      <div class="content">
+        <div class="placeholder photo">当時の写真・広告・パッケージ</div>
+        <p class="t-note">${escapeHtml(t.text)}</p>
+      </div>
+    </div>`).join("");
+  document.querySelectorAll("[data-icon]").forEach((el) => (el.innerHTML = icon(el.dataset.icon)));
+</script>
+</body>
+</html>

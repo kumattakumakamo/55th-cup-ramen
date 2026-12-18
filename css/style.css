@@ -1,0 +1,207 @@
+/* 色の役割（Figma 変数コレクション「色の役割」モード「カラー」） */
+:root {
+  --color-surface: #FFF5E4;
+  --color-surface-container: #FFF9EE;
+  --color-content-placeholder: #E2E2E2;
+  --color-on-surface: #52360F;
+  --color-on-surface-variant: #7D6644;
+  --color-outline: #D4C5AF;
+  --color-outline-variant: #E5D8C4;
+  --color-brand: #906520;
+  --color-on-brand: #FFF5E4;
+  --color-primary: #1C3D60;
+  --color-on-primary: #FFFFFF;
+  --color-secondary: #1C3D60;
+  --color-tertiary: #77521F;
+  --color-scrim: rgba(82, 54, 15, 0.45);
+
+  --font-display: "Dela Gothic One", sans-serif;
+  --font-body: "BIZ UDPGothic", sans-serif;
+
+  --shadow-lift: 0 3px 8px rgba(0, 0, 0, 0.18);
+  --page-pad: 16px;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: #e9e2d6;
+  color: var(--color-on-surface);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.6;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+img, svg { display: block; }
+
+/* スマホ幅で作る。PC では中央に 430 幅 */
+.page {
+  max-width: 430px;
+  min-height: 100vh;
+  margin: 0 auto;
+  background: var(--color-surface);
+  padding-bottom: 48px;
+}
+
+/* ---------- 文字のスタイル ---------- */
+.t-page { font-family: var(--font-display); font-size: 40px; line-height: 1.3; color: var(--color-brand); margin: 0; font-weight: 400; }
+.t-section { font-size: 22px; font-weight: 700; line-height: 1.5; color: var(--color-brand); margin: 0; }
+.t-name { font-size: 20px; font-weight: 700; line-height: 1.5; margin: 0; }
+.t-body { font-size: 17px; line-height: 1.6; margin: 0; }
+.t-note { font-size: 14px; line-height: 1.5; color: var(--color-on-surface-variant); margin: 0; }
+
+.section { padding: 0 var(--page-pad); margin-top: 40px; }
+.section > * + * { margin-top: 16px; }
+.page-head { padding: 24px var(--page-pad) 0; }
+
+/* ---------- タブ ---------- */
+.tabs {
+  position: sticky; top: 0; z-index: 20;
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  height: 52px; background: var(--color-brand);
+}
+.tabs a {
+  display: flex; align-items: center; justify-content: center;
+  color: var(--color-on-brand); font-size: 15px; opacity: .75;
+  border-bottom: 3px solid transparent;
+}
+.tabs a[aria-current="page"] { opacity: 1; font-weight: 700; border-bottom-color: var(--color-on-brand); }
+
+/* ---------- リンク行（主な操作） ---------- */
+.link-row {
+  display: flex; align-items: center; justify-content: space-between;
+  height: 60px; padding: 0 16px; border-radius: 8px;
+  background: var(--color-primary); color: var(--color-on-primary);
+  font-weight: 700; font-size: 17px;
+}
+.link-row svg { width: 20px; height: 20px; }
+
+/* ---------- 戻るリンク ---------- */
+.back-link { display: inline-flex; align-items: center; gap: 2px; color: var(--color-secondary); font-weight: 700; font-size: 15px; padding: 8px 0; }
+.back-link svg { width: 18px; height: 18px; }
+
+/* ---------- 写真置き場・絵 ---------- */
+.placeholder {
+  background: var(--color-content-placeholder); border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--color-on-surface-variant); font-size: 13px; text-align: center; padding: 8px;
+}
+.shelf {
+  position: relative; width: 100%; aspect-ratio: 358 / 420;
+  background: var(--color-content-placeholder); border-radius: 8px; overflow: hidden;
+}
+.shelf .board { position: absolute; left: 0; right: 0; height: calc(10 / 420 * 100%); background: var(--color-tertiary); }
+.shelf .cup { position: absolute; width: calc(64 / 358 * 100%); height: calc(80 / 420 * 100%); }
+
+/* ---------- 年表のチラ見せ ---------- */
+.timeline-peek { background: var(--color-surface-container); border-radius: 8px; padding: 16px; }
+.timeline-peek .photos { position: relative; height: 150px; margin-top: 8px; }
+.timeline-peek .photos span { position: absolute; width: 56px; height: 72px; border-radius: 3px; background: var(--color-content-placeholder); border: 1px solid var(--color-outline); }
+.timeline-peek .line { height: 3px; background: var(--color-tertiary); margin-top: 16px; }
+.timeline-peek .ends { display: flex; justify-content: space-between; font-weight: 700; color: var(--color-tertiary); margin-top: 6px; }
+
+/* ---------- 切り替え（年代別／地域別） ---------- */
+.switch { display: grid; grid-template-columns: 1fr 1fr; }
+.switch button {
+  padding: 12px 0; font-size: 16px; color: var(--color-secondary);
+  border-bottom: 1px solid var(--color-outline-variant);
+}
+.switch button[aria-selected="true"] {
+  color: var(--color-on-surface); font-weight: 700;
+  border-bottom: 3px solid var(--color-on-surface); cursor: default;
+}
+
+/* ---------- 年代トグル ---------- */
+.decade + .decade { margin-top: 12px; }
+.decade-toggle {
+  display: flex; align-items: center; justify-content: space-between; width: 100%;
+  height: 60px; padding: 0 16px; border-radius: 8px;
+  background: var(--color-surface-container); border: 1px solid var(--color-outline);
+  box-shadow: var(--shadow-lift); font-size: 18px; font-weight: 700; color: var(--color-on-surface);
+}
+.decade-toggle svg { width: 24px; height: 24px; color: var(--color-secondary); }
+.decade-body { margin-top: 12px; }
+.decade-body[hidden] { display: none; }
+
+/* ---------- 横にめくる棚・一杯の紹介 ---------- */
+.shelf-row {
+  display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
+  margin-right: calc(var(--page-pad) * -1); padding: 4px var(--page-pad) 12px 2px;
+  scrollbar-width: none;
+}
+.shelf-row::-webkit-scrollbar { display: none; }
+.shelf-row .cup-card { flex: 0 0 300px; scroll-snap-align: start; }
+
+.cup-card {
+  display: flex; gap: 16px; align-items: center; text-align: left; width: 100%;
+  padding: 16px; border-radius: 8px;
+  background: var(--color-surface-container); border: 1px solid var(--color-outline);
+  box-shadow: var(--shadow-lift);
+}
+.cup-card + .cup-card { margin-top: 12px; }
+.shelf-row .cup-card + .cup-card { margin-top: 0; }
+.cup-card .pkg { flex: 0 0 112px; height: 112px; }
+.cup-card .info { min-width: 0; }
+.cup-card .info .t-note { margin-top: 2px; }
+.cup-card .desc { font-size: 15px; color: var(--color-on-surface-variant); margin: 4px 0 0; line-height: 1.5; }
+
+.pkg { background: var(--color-content-placeholder); border-radius: 4px; display: flex; align-items: center; justify-content: center; }
+.pkg img { width: 64px; height: 80px; }
+
+/* ---------- 日本地図 ---------- */
+.map-box { position: relative; height: 300px; background: var(--color-surface); border-radius: 8px; overflow: hidden; }
+.map-box svg.japan { position: absolute; top: 7px; left: 50%; transform: translateX(-50%); height: 286px; width: auto; overflow: visible; }
+.map-box .region path { fill: var(--color-outline); stroke: var(--color-surface); stroke-width: .6; cursor: pointer; }
+.map-box .region.is-selected path { fill: var(--color-brand); }
+.map-box .hit { fill: transparent; stroke: none; cursor: pointer; }
+.map-box .label { font-family: var(--font-body); font-size: 19.9px; fill: var(--color-on-surface-variant); text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+.map-box .label.is-selected { fill: var(--color-on-brand); font-weight: 700; }
+.map-box .hint { position: absolute; left: 12px; bottom: 8px; font-size: 10px; color: var(--color-on-surface-variant); }
+
+/* ---------- ポップアップ ---------- */
+.popup { position: fixed; inset: 0; z-index: 50; display: none; }
+.popup.is-open { display: block; }
+.popup .scrim { position: absolute; inset: 0; background: var(--color-scrim); }
+.popup .track { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); height: 0; }
+.popup .card {
+  position: absolute; left: 50%; top: 0; width: 318px; transform: translate(-50%, -50%);
+  background: var(--color-surface-container); border-radius: 16px; padding: 16px;
+  transition: transform .25s ease;
+}
+.popup .card.prev { transform: translate(calc(-50% - 330px), -50%); }
+.popup .card.next { transform: translate(calc(-50% + 330px), -50%); }
+.popup .card .head { display: flex; gap: 16px; align-items: center; }
+.popup .card .pkg { flex: 0 0 120px; height: 120px; }
+.popup .card .pkg img { width: 72px; height: 90px; }
+.popup .card .t-name { font-size: 22px; }
+.popup .card .t-body { margin-top: 16px; }
+.popup .cm {
+  margin-top: 16px; height: 120px; width: 100%; border-radius: 4px; background: var(--color-content-placeholder);
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  color: var(--color-secondary); font-weight: 700; font-size: 15px;
+}
+.popup .cm svg { width: 18px; height: 18px; }
+
+/* ---------- 年表ページ ---------- */
+.year-row { display: grid; grid-template-columns: 84px 1fr; gap: 12px; }
+.year-row .year { font-weight: 700; font-size: 16px; color: var(--color-tertiary); }
+.year-row .content { border-left: 2px solid var(--color-tertiary); padding: 0 0 24px 16px; }
+.year-row .photo { height: 140px; }
+.year-row .content .t-note { margin-top: 8px; font-size: 15px; }
+
+/* ---------- 空港ショップ ---------- */
+.shop-fv { position: relative; height: 620px; overflow: hidden; background: var(--color-content-placeholder); }
+.shop-fv .shelf { border-radius: 0; }
+.shop-fv .shade { position: absolute; left: 0; right: 0; bottom: 0; height: 300px; background: linear-gradient(to bottom, rgba(82,54,15,0), rgba(82,54,15,.85)); }
+.shop-fv .text { position: absolute; left: var(--page-pad); right: var(--page-pad); bottom: 24px; color: var(--color-on-brand); }
+.shop-fv .name { font-family: var(--font-display); font-size: 40px; line-height: 1.3; margin: 0; font-weight: 400; }
+.shop-fv .lead { font-size: 17px; margin: 8px 0 0; }
+.shop-fv .meta { font-size: 14px; margin: 4px 0 0; }
+
+.info-row { display: grid; grid-template-columns: 64px 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--color-outline-variant); }
+.info-row dt { font-weight: 700; }
+.info-row dd { margin: 0; }
+
+.credit { margin: 48px var(--page-pad) 0; font-size: 11px; color: var(--color-on-surface-variant); }

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>［店名］｜空港の、今年だけのお土産屋さん</title>
+<meta name="description" content="カップ麺55周年。あの頃の一杯を、当時のパッケージで復刻した、空港の今年だけのお土産屋さん。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Dela+Gothic+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="page">
+  <div id="tabs"></div>
+
+  <header class="shop-fv">
+    <div id="shelf"></div>
+    <div class="shade"></div>
+    <div class="text">
+      <h1 class="name">［店名］</h1>
+      <p class="lead">空港の、今年だけのお土産屋さん</p>
+      <p class="meta">［空港名］・［期間］</p>
+    </div>
+  </header>
+
+  <div class="section" style="margin-top:24px">
+    <p class="t-body">カップ麺55周年。あの頃の一杯を、当時のパッケージで復刻。</p>
+  </div>
+
+  <section class="section">
+    <h2 class="t-section">［見出し：検討中］</h2>
+    <div id="featured"></div>
+    <p class="t-note">押すと「あの頃のカップ麺」でその一杯の紹介が開く</p>
+  </section>
+
+  <section class="section">
+    <h2 class="t-section">休憩スペース</h2>
+    <div class="placeholder" style="height:184px">当時の内装を再現した休憩スペース</div>
+    <p class="t-body">当時の様子を再現した内装、インスタント麺の自販機、復刻カップ麺の自販機。写真を撮りたくなる場所で、待ち時間を過ごせます。</p>
+  </section>
+
+  <section class="section">
+    <h2 class="t-section">場所と期間</h2>
+    <dl style="margin:0">
+      <div class="info-row"><dt>場所</dt><dd>［空港名・ターミナル・階］</dd></div>
+      <div class="info-row"><dt>期間</dt><dd>［期間］</dd></div>
+      <div class="info-row"><dt>価格</dt><dd>［1個 〜円］</dd></div>
+    </dl>
+  </section>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script>
+  document.getElementById("tabs").outerHTML = renderTabs("shop");
+  document.getElementById("shelf").outerHTML = renderShelf();
+  document.getElementById("featured").innerHTML = ITEMS.filter((i) => i.featured)
+    .map((i) => renderCupCard(i, { href: `ano-koro.html?item=${encodeURIComponent(i.id)}` })).join("");
+</script>
+</body>
+</html>
