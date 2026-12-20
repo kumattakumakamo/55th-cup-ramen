@@ -2,8 +2,8 @@
 // region: hokkaido / tohoku / kanto / chubu / kinki / chugoku-shikoku / kyushu-okinawa / national（全国）
 window.ITEMS = [
   { id: "cup-noodle", name: "カップヌードル", year: 1971, decade: "1970年代", region: "national",
-    short: "お湯を注ぐだけの、カップ麺のはじまり",
-    desc: "お湯を注ぐだけで食べられる、カップ麺のはじまり。", featured: true },
+    short: "お湯を注ぐだけの、カップラーメンのはじまり",
+    desc: "お湯を注ぐだけで食べられる、カップラーメンのはじまり。", featured: true },
   { id: "yakisoba-bento", name: "やきそば弁当", year: 1975, decade: "1970年代", region: "hokkaido",
     short: "北海道で親しまれてきたカップ焼そば",
     desc: "北海道で親しまれてきたカップ焼そば。中華スープの素が付いている。" },
@@ -33,7 +33,7 @@ window.REGIONS = [
 ];
 
 window.TIMELINE = [
-  { year: "1971", text: "カップ麺のはじまり" },
+  { year: "1971", text: "カップラーメンのはじまり" },
   { year: "1975", text: "当時の広告" },
   { year: "1976", text: "当時の写真" },
   { year: "1980", text: "当時の広告" },

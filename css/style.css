@@ -205,3 +205,51 @@ img, svg { display: block; }
 .info-row dd { margin: 0; }
 
 .credit { margin: 48px var(--page-pad) 0; font-size: 11px; color: var(--color-on-surface-variant); }
+
+/* ---------- ファーストビュー（画像まで）と、スクロールで出てくる中身 ---------- */
+.hero {
+  display: flex; flex-direction: column;
+  min-height: calc(100svh - 52px);
+  padding: 24px var(--page-pad) 24px;
+}
+.hero .t-page { margin-bottom: 16px; }
+.hero-image {
+  flex: 1; min-height: 360px; border-radius: 8px; overflow: hidden;
+  background: var(--color-content-placeholder);
+  display: flex; align-items: center; justify-content: center;
+}
+.hero-image .shelf { width: 100%; max-height: 100%; border-radius: 0; }
+
+/* ふわっと出てくる */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity .9s ease, transform .9s ease; }
+.reveal.is-visible { opacity: 1; transform: none; }
+.reveal-delay { transition-delay: .2s; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal.is-visible { opacity: 1; transform: none; transition: none; }
+}
+
+/* ---------- ゆったり見せるページの比率（.layout-story を付けたページだけ） ----------
+   余白は 8 を基準に 2 倍ずつ（8・16・32・64・128）。
+   文字は 16 を基準に 1.25 倍ずつ（13・16・20・25・39）。
+   同じまとまりの中は狭く、まとまり同士は広く、を比率で守る。 */
+.layout-story {
+  --s1: 8px; --s2: 16px; --s3: 32px; --s4: 64px; --s5: 128px;
+  --fs-note: 13px; --fs-body: 16px; --fs-lead: 20px; --fs-h2: 25px; --fs-h1: 39px;
+  --page-pad: 24px;
+}
+.layout-story .t-page { font-size: var(--fs-h1); line-height: 1.25; letter-spacing: .02em; }
+.layout-story .t-section { font-size: var(--fs-h2); line-height: 1.5; letter-spacing: .08em; }
+.layout-story .t-body { font-size: var(--fs-body); line-height: 2.1; letter-spacing: .08em; }
+.layout-story .t-lead { font-size: var(--fs-lead); line-height: 1.9; letter-spacing: .08em; margin: 0; }
+.layout-story .t-note { font-size: var(--fs-note); letter-spacing: .08em; }
+.layout-story .link-row { height: 64px; padding: 0 var(--s3); letter-spacing: .1em; font-size: var(--fs-body); }
+
+.layout-story .hero { padding: var(--s3) var(--page-pad) var(--s3); }
+.layout-story .hero .t-page { margin-bottom: var(--s3); }
+
+.story { padding: 0 var(--page-pad); }
+.story-block { padding-top: var(--s5); }
+.story-block:last-child { padding-bottom: var(--s5); }
+.story-block .t-section + * { margin-top: var(--s3); }
+.story-block .t-body + .link-row,
+.story-block .t-lead + .link-row { margin-top: var(--s4); }

@@ -15,7 +15,7 @@
 
   // タブ
   window.renderTabs = (current) => {
-    const tabs = [["index.html", "55周年", "top"], ["ano-koro.html", "あの頃のカップ麺", "ano"], ["shop.html", "ショップ", "shop"]];
+    const tabs = [["index.html", "55周年", "top"], ["ano-koro.html", "あの頃のカップラーメン", "ano"], ["shop.html", "ショップ", "shop"]];
     return `<nav class="tabs" aria-label="ページ">${tabs
       .map(([href, label, key]) => `<a href="${href}"${key === current ? ' aria-current="page"' : ""}>${label}</a>`)
       .join("")}</nav>`;
@@ -53,3 +53,13 @@
     </${tag}>`;
   };
 })();
+
+// スクロールで中身をふわっと出す（.reveal の要素が画面に入ったら .is-visible を付ける）
+window.setupReveal = () => {
+  const els = document.querySelectorAll(".reveal");
+  if (!("IntersectionObserver" in window)) { els.forEach((el) => el.classList.add("is-visible")); return; }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-visible"); io.unobserve(e.target); } });
+  }, { threshold: 0.2 });
+  els.forEach((el) => io.observe(el));
+};
