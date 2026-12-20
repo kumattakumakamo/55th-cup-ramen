@@ -1,6 +1,6 @@
 /* 色の役割（Figma 変数コレクション「色の役割」モード「カラー」） */
 :root {
-  --color-surface: #FFF5E4;
+  --color-surface: #FEFAF2;
   --color-surface-container: #FFF9EE;
   --color-content-placeholder: #E2E2E2;
   --color-on-surface: #52360F;
@@ -234,7 +234,7 @@ img, svg { display: block; }
    同じまとまりの中は狭く、まとまり同士は広く、を比率で守る。 */
 .layout-story {
   --s1: 8px; --s2: 16px; --s3: 32px; --s4: 64px; --s5: 128px;
-  --fs-note: 13px; --fs-body: 16px; --fs-lead: 20px; --fs-h2: 25px; --fs-h1: 39px;
+  --fs-note: 13px; --fs-body: 16px; --fs-lead: 20px; --fs-h2: 31px; --fs-h1: 39px;
   --page-pad: 24px;
 }
 .layout-story .t-page { font-size: var(--fs-h1); line-height: 1.25; letter-spacing: .02em; }
@@ -253,3 +253,175 @@ img, svg { display: block; }
 .story-block .t-section + * { margin-top: var(--s3); }
 .story-block .t-body + .link-row,
 .story-block .t-lead + .link-row { margin-top: var(--s4); }
+
+/* 段落と段落の間は、同じまとまりの中なので 32 */
+.story-block .t-lead + .t-lead { margin-top: var(--s3); }
+
+/* 導入文は中央揃え */
+.story-block .t-lead { text-align: center; }
+
+/* 導入文の上の見出し：ページの見出し（39）の一段下（31）。中央揃え */
+
+/* ショップのまとまり：空港名→情報の行→説明文 */
+.shop-info { margin: var(--s3) 0 0; border-top: 1px solid var(--color-outline-variant); }
+.shop-info .info-row { grid-template-columns: 5em 1fr; }
+.shop-info + .t-body { margin-top: var(--s3); }
+
+/* 見出しの階層（55周年）：h1 39・h2 31（どちらも Dela Gothic One）、h3 20 太字。本文 16、リード 20、補足 13 */
+.layout-story .t-section { font-family: var(--font-display); font-weight: 400; font-size: var(--fs-h2); line-height: 1.5; letter-spacing: .04em; color: var(--color-brand); }
+.layout-story .t-section.is-center { text-align: center; }
+.story-block .t-section.is-center + .t-lead { margin-top: var(--s4); }
+.layout-story .t-sub { font-size: var(--fs-lead); font-weight: 700; line-height: 1.5; letter-spacing: .08em; margin: 0; }
+.story-block .t-section + .t-sub { margin-top: var(--s2); }
+.layout-story .info-row { font-size: var(--fs-body); }
+
+/* ショップのまとまり：行間の上下の空き（半分の行送り）を差し引いて、見た目の間隔を 32・16・32・64 にそろえる
+   h2 31px×1.5 → 上下に 7.75 / h3 20px×1.5 → 5 / 情報の行 16px×1.5 → 4 / 本文 16px×2.1 → 8.8 */
+.story-block .t-section + .t-sub { margin-top: calc(var(--s3) - 7.75px - 5px); }
+.story-block .t-sub + .shop-info { margin-top: calc(var(--s2) - 5px); }
+.layout-story .shop-info .info-row { line-height: 1.5; padding: calc(var(--s2) - 4px) 0; }
+.story-block .shop-info + .t-body { margin-top: calc(var(--s3) - 8.8px); }
+.story-block .shop-info ~ .t-body + .link-row { margin-top: calc(var(--s4) - 8.8px); }
+
+/* ボタン：ステッチ風。塗りは主な操作（紺）、ステッチの点線はメイン（キャラメル）。
+   点線の外側の 5px の帯は、塗りと同じ紺にして、点線が布の内側に縫い込まれて見えるようにする */
+.link-row,
+.layout-story .link-row {
+  height: auto;
+  color: var(--color-on-primary);
+  font-weight: 700;
+  background: var(--color-primary);
+  border-radius: 4px;
+  box-shadow: 0 0 0 5px var(--color-primary);
+  border: dashed 1px var(--color-brand);
+  padding: 15px 20px;
+}
+
+/* ボタン（案2）：塗りなし。文字はメイン（キャラメル）、上下の線は主な操作（紺） */
+.link-row,
+.layout-story .link-row {
+  position: relative;
+  color: var(--color-brand);
+  font-weight: 700;
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 20px 20px 15px;
+}
+.link-row::before,
+.link-row::after {
+  position: absolute;
+  content: '';
+  width: 100%;
+  height: 6px;
+  left: 0;
+  border-radius: 3px;
+  background: var(--color-primary);
+}
+.link-row::before { top: 0; }
+.link-row::after { top: 100%; }
+
+/* ボタン（案3）：丸いピル型。地は白、文字はメイン（キャラメル）、縁と下の影は主な操作（紺）。
+   矢印はアイコンではなく線で描く（文字と同じキャラメル）。押すと紺で塗られ、2px 沈む */
+.link-row,
+.layout-story .link-row {
+  position: relative;
+  display: inline-block;
+  height: auto;
+  box-sizing: border-box;
+  border: 1px solid var(--color-primary);
+  border-radius: 30px;
+  padding: 12px 50px 12px 30px;
+  background: #FFFFFF;
+  color: var(--color-brand);
+  font-weight: 400;
+  text-align: center;
+  line-height: 1;
+  box-shadow: 0 2px 0 var(--color-primary);
+  transition: .15s ease-out;
+  transform: translateZ(0);
+}
+.link-row [data-icon] { display: none; }
+.link-row::before,
+.link-row::after {
+  position: absolute;
+  top: 0; bottom: 0; right: 0; left: auto;
+  margin: auto;
+  content: "";
+  border-radius: 0;
+  background: none;
+}
+.link-row::before { right: 20px; width: 7px; height: 1px; background: var(--color-brand); }
+.link-row::after {
+  right: 20px; width: 6px; height: 6px;
+  border-top: 1px solid var(--color-brand);
+  border-right: 1px solid var(--color-brand);
+  transform: rotate(45deg);
+}
+.link-row:hover,
+.link-row:active {
+  color: #FFFFFF;
+  background-color: var(--color-primary);
+  transform: translateY(2px);
+  box-shadow: 0 0 0 transparent;
+}
+.link-row:hover::before,
+.link-row:active::before { background-color: #FFFFFF; }
+.link-row:hover::after,
+.link-row:active::after { border-color: #FFFFFF; }
+
+/* ---------- ファーストビュー固定で、次のセクション（カード）が上に重なる ---------- */
+/* ファーストビュー：見出しと画像だけで、タブの下の画面いっぱい。スクロールしても動かない */
+.layout-story .hero {
+  position: sticky; top: 52px; z-index: 0;
+  height: calc(100svh - 52px); min-height: 0;
+}
+.layout-story .hero-image { min-height: 0; }
+/* カード：画面の横幅いっぱい。ファーストビューの上をすべって重なる */
+.layout-story .story { position: relative; z-index: 1; padding: 0 0 var(--s4); }
+.layout-story .story-block {
+  padding: var(--s4) var(--page-pad);
+  background: var(--color-surface);
+  border-radius: 16px;
+  box-shadow: 0 -4px 24px rgba(82, 54, 15, .12);
+}
+.layout-story .story-block + .story-block { margin-top: var(--s3); }
+.layout-story .story-block:last-child { padding-bottom: var(--s4); }
+
+/* ファーストビュー：画像をタブの下の画面いっぱいに広げ、見出しを画像の上に重ねる */
+.layout-story .hero { position: sticky; padding: 0; display: block; }
+.layout-story .hero-image {
+  position: absolute; inset: 0;
+  border-radius: 0;
+}
+.layout-story .hero .t-page {
+  position: absolute; z-index: 1;
+  top: var(--s3); left: var(--page-pad); right: var(--page-pad);
+  margin: 0;
+}
+.layout-story .story { padding-bottom: 0; }
+
+/* 最後までファーストビューが動かないように、sticky ではなく fixed にして、中身の開始位置を画面1枚分下げる */
+.layout-story .hero { position: fixed; top: 52px; left: 0; right: 0; height: calc(100svh - 52px); }
+.layout-story .story { margin-top: calc(100svh - 52px); }
+
+/* 台紙：2枚のカードを1枚の台紙（メイン＝キャラメル）に貼る。台紙ごとファーストビューの上に重なる。
+   台紙のふちとカードの間は 8。カードの中の左右は 16 にして、文字の行の幅は今まで（342）と同じに保つ */
+.layout-story .story {
+  background: var(--color-brand);
+  border-radius: 16px 16px 0 0;
+  padding: var(--s1);
+  box-shadow: 0 -4px 24px rgba(82, 54, 15, .12);
+}
+.layout-story .story-block {
+  padding: var(--s4) var(--s2);
+  border-radius: 8px;
+  box-shadow: none;
+}
+.layout-story .story-block + .story-block { margin-top: var(--s1); }
+.layout-story .story-block:last-child { padding-bottom: var(--s4); }
+
+/* 台紙をもっと見せる：左右 16、上下 64、カードとカードの間 32 */
+.layout-story .story { padding: var(--s4) var(--s2); }
+.layout-story .story-block + .story-block { margin-top: var(--s3); }

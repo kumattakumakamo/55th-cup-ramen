@@ -90,7 +90,7 @@ Figma の変数コレクション「色の役割」のモード「カラー」�
 
 | 役割 | CSS 変数（案） | 値 | 使う場所 |
 |---|---|---|---|
-| 背景（surface） | `--color-surface` | #FFF5E4 | ページの地 |
+| 背景（surface） | `--color-surface` | #FEFAF2 | ページの地 |
 | 面（surface-container） | `--color-surface-container` | #FFF9EE | カード、ポップアップ、トグル、年表の枠 |
 | 写真置き場（content） | `--color-content-placeholder` | #E2E2E2 | 写真が入るまでの仮の面（色みなし） |
 | 文字（on-surface） | `--color-on-surface` | #52360F | 本文、選ばれている状態の下線 |
