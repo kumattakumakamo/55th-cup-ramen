@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>55年を振り返る｜カップラーメン55周年</title>
+<link rel="stylesheet" href="fonts/biz-udpgothic/400.css">
+<link rel="stylesheet" href="fonts/biz-udpgothic/700.css">
+<link rel="stylesheet" href="fonts/dela-gothic-one/400.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="page layout-story">
+  <div id="header"></div>
+  <main class="sub-page">
+    <h1 class="t-page">55年を振り返る</h1>
+    <p class="t-body page-lead">1971年から今年まで、カップラーメンと当時の流行</p>
+    <div id="timeline"></div>
+  </main>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script>
+  document.getElementById("header").outerHTML = renderHeader();
+  document.getElementById("timeline").innerHTML = TIMELINE.map((t) => `
+    <div class="year-row">
+      <p class="year">${escapeHtml(t.year)}</p>
+      <div class="content">
+        <div class="photo placeholder">当時の写真・広告</div>
+        <p class="t-note">${escapeHtml(t.text)}</p>
+      </div>
+    </div>`).join("");
+  setupMenu();
+</script>
+</body>
+</html>

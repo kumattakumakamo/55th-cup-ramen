@@ -1,11 +1,9 @@
-// 共通の部品（アイコン、タブ、棚の絵、一杯の紹介）
+// 共通の部品（アイコン、ヘッダーとメニュー、パッケージ、商品紹介のポップアップ）
 (function () {
   // アイコン：Lucide（ISC License）
   const ICON_PATHS = {
-    "arrow-right": '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
-    "chevron-down": '<path d="m6 9 6 6 6-6"/>',
-    "chevron-up": '<path d="m18 15-6-6-6 6"/>',
-    "chevron-left": '<path d="m15 18-6-6 6-6"/>',
+    "menu": '<path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/>',
+    "x": '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
     "play": '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>'
   };
   window.icon = (name) =>
@@ -13,15 +11,40 @@
 
   window.escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  // タブ
-  window.renderTabs = (current) => {
-    const tabs = [["index.html", "55周年", "top"], ["ano-koro.html", "あの頃のカップラーメン", "ano"], ["shop.html", "ショップ", "shop"]];
-    return `<nav class="tabs" aria-label="ページ">${tabs
-      .map(([href, label, key]) => `<a href="${href}"${key === current ? ' aria-current="page"' : ""}>${label}</a>`)
-      .join("")}</nav>`;
+  // ヘッダー（右上に三本線）と、画面全体に開くメニュー
+  window.renderHeader = () => `
+    <header class="site-header">
+      <button class="menu-button" type="button" aria-label="メニューを開く" aria-expanded="false" aria-controls="site-menu">${icon("menu")}</button>
+    </header>
+    <nav class="site-menu" id="site-menu" aria-label="メニュー" hidden>
+      <button class="menu-close" type="button" aria-label="メニューを閉じる">${icon("x")}</button>
+      <ul>
+        <li><a href="index.html#shop">Shop</a></li>
+        <li><a href="index.html#museum">Museum &amp; Free Space</a></li>
+        <li><a href="index.html#history">History</a></li>
+      </ul>
+      <hr>
+      <ul>
+        <li><a href="furikaeru.html">55年を振り返る</a></li>
+        <li><a href="rekidai.html">歴代のラーメンを見る</a></li>
+      </ul>
+    </nav>`;
+
+  window.setupMenu = () => {
+    const menu = document.getElementById("site-menu");
+    const openBtn = document.querySelector(".menu-button");
+    const open = () => { menu.hidden = false; openBtn.setAttribute("aria-expanded", "true"); lockScroll(true); menu.querySelector(".menu-close").focus(); };
+    const close = () => { menu.hidden = true; openBtn.setAttribute("aria-expanded", "false"); lockScroll(false); };
+    openBtn.addEventListener("click", open);
+    menu.querySelector(".menu-close").addEventListener("click", close);
+    // 押したらメニューを閉じてから移る（同じページの中の移動でも閉じる）
+    menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", close));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) close(); });
   };
 
-  // 棚の絵（仮）：358×420 の比率、3段×4個
+  window.lockScroll = (on) => document.documentElement.classList.toggle("is-locked", on);
+
+  // ファーストビューの絵（仮）：棚に当時のパッケージが並ぶ。358×420 の比率、3段×4個
   window.renderShelf = () => {
     let html = '<div class="shelf" role="img" aria-label="当時のパッケージが並ぶ棚（仮の絵）">';
     const rowH = 420 / 3;
@@ -29,28 +52,53 @@
       const boardTop = rowH * (r + 1) - 14;
       html += `<div class="board" style="top:${(boardTop / 420) * 100}%"></div>`;
       for (let c = 0; c < 4; c++) {
-        const left = 22 + c * 84;
-        const top = boardTop - 80;
-        html += `<img class="cup" src="assets/cup-placeholder.svg" alt="" style="left:${(left / 358) * 100}%;top:${(top / 420) * 100}%">`;
+        html += `<img class="cup" src="assets/cup-placeholder.svg" alt="" style="left:${((22 + c * 84) / 358) * 100}%;top:${((boardTop - 80) / 420) * 100}%">`;
       }
     }
     return html + "</div>";
   };
 
-  window.renderPkg = () => '<div class="pkg"><img src="assets/cup-placeholder.svg" alt=""></div>';
+  // パッケージ（画像は仮）。復刻はシールつき
+  window.renderPkg = (item, size = "") =>
+    `<span class="pkg ${size}"><img src="assets/cup-placeholder.svg" alt="">${item && item.fukkoku ? '<span class="seal">復刻</span>' : ""}</span>`;
 
-  // 一杯の紹介
-  window.renderCupCard = (item, opts = {}) => {
-    const tag = opts.href ? "a" : "button";
-    const attr = opts.href ? `href="${opts.href}"` : `type="button" data-item="${item.id}"`;
-    return `<${tag} class="cup-card" ${attr}>
-      ${renderPkg()}
-      <span class="info">
-        <span class="t-name" style="display:block">${escapeHtml(item.name)}</span>
-        <span class="t-note" style="display:block">${item.year}年発売</span>
-        <span class="desc" style="display:block">${escapeHtml(item.short)}</span>
-      </span>
-    </${tag}>`;
+  // 商品紹介のポップアップ（一覧・CM・パッケージの帯から開く。QRから来たときは「おみやげ」の形で開く）
+  window.setupItemPopup = () => {
+    const el = document.createElement("div");
+    el.className = "popup";
+    el.innerHTML = `<div class="scrim"></div><div class="card" role="dialog" aria-modal="true" aria-labelledby="popup-name"></div>`;
+    document.body.appendChild(el);
+    const card = el.querySelector(".card");
+    const close = () => { el.classList.remove("is-open"); lockScroll(false); };
+    el.querySelector(".scrim").addEventListener("click", close);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && el.classList.contains("is-open")) close(); });
+
+    window.openItem = (id, opts = {}) => {
+      const it = findItem(id);
+      if (!it) return;
+      card.className = "card" + (opts.souvenir ? " is-souvenir" : "");
+      card.innerHTML = `
+        <div class="head">
+          ${renderPkg(it, "is-large")}
+          <div class="name-year">
+            <p class="t-name" id="popup-name">${escapeHtml(it.name)}</p>
+            <p class="t-note">${it.year}年発売</p>
+          </div>
+        </div>
+        <p class="t-body">${escapeHtml(it.desc)}</p>
+        <button class="cm" type="button">${icon("play")}<span>当時のCMを再生</span></button>
+        <button class="btn-close" type="button">とじる</button>`;
+      card.querySelector(".btn-close").addEventListener("click", close);
+      el.classList.add("is-open");
+      lockScroll(true);
+      card.querySelector(".btn-close").focus({ preventScroll: true });
+    };
+
+    // data-item を持つものを押すと開く
+    document.addEventListener("click", (e) => {
+      const t = e.target.closest("[data-item]");
+      if (t) openItem(t.dataset.item);
+    });
   };
 })();
 

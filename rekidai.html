@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>歴代のラーメンを見る｜カップラーメン55周年</title>
+<link rel="stylesheet" href="fonts/biz-udpgothic/400.css">
+<link rel="stylesheet" href="fonts/biz-udpgothic/700.css">
+<link rel="stylesheet" href="fonts/dela-gothic-one/400.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="page layout-story">
+  <div id="header"></div>
+  <main class="sub-page">
+    <h1 class="t-page">歴代のラーメンを見る</h1>
+    <!-- 各年代の代表例だけ。パッケージの画像だけが並び、押すと紹介が開く。下へ行くほど最近 -->
+    <div id="decades"></div>
+  </main>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/common.js"></script>
+<script>
+  document.getElementById("header").outerHTML = renderHeader();
+  document.getElementById("decades").innerHTML = DECADES.map((d) => `
+    <section class="decade">
+      <h2 class="decade-tag">${d}</h2>
+      <div class="icon-grid">${ITEMS.filter((it) => it.decade === d).map((it) =>
+        `<button class="pkg-thumb" type="button" data-item="${it.id}" aria-label="${escapeHtml(it.name)}${it.fukkoku ? "（復刻）" : ""}">${renderPkg(it)}</button>`).join("")}</div>
+    </section>`).join("");
+  setupMenu();
+  setupItemPopup();
+</script>
+</body>
+</html>
