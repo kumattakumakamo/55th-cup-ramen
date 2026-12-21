@@ -17,18 +17,35 @@
     return `<button class="pkg-thumb" type="button" data-item="${it.id}" aria-label="${escapeHtml(it.name)}">${renderPkg(it)}</button>`;
   }).join(""));
 
-  // 3枚の写真が自動でゆっくり切り替わるスライドショー（下の3点で今が何枚目かを示す）
+  // 3枚の写真が自動でゆっくり切り替わるスライドショー。右から左へすべって次の写真に替わる（下の3点で今が何枚目かを示す）
+  // 3枚目の次は、1枚目の写しへすべらせてから、気づかれないように本物の1枚目へ戻す（いつも右から左へ動くように）
   const setupSlides = (id, photos) => {
     const box = document.getElementById(id);
-    box.innerHTML = `<div class="slides">${photos.map((p, i) => `<div class="slide placeholder${i === 0 ? " is-current" : ""}">写真：${escapeHtml(p)}</div>`).join("")}</div>
+    const slide = (p) => `<div class="slide placeholder">写真：${escapeHtml(p)}</div>`;
+    box.innerHTML = `<div class="slides"><div class="slides-track">${photos.map(slide).join("")}${slide(photos[0])}</div></div>
       <div class="dots" aria-hidden="true">${photos.map((_, i) => `<span${i === 0 ? ' class="is-current"' : ""}></span>`).join("")}</div>`;
     if (reduce) return;
-    const slides = box.querySelectorAll(".slide"), dots = box.querySelectorAll(".dots span");
+    const track = box.querySelector(".slides-track"), dots = box.querySelectorAll(".dots span");
     let n = 0;
     setInterval(() => {
-      slides[n].classList.remove("is-current"); dots[n].classList.remove("is-current");
-      n = (n + 1) % photos.length;
-      slides[n].classList.add("is-current"); dots[n].classList.add("is-current");
+      // 画面が裏に回っていて戻す合図が届かなかったときも、ここで1枚目に戻しておく
+      if (n >= photos.length) {
+        track.style.transition = "none";
+        track.style.transform = "translateX(0)";
+        n = 0;
+        void track.offsetWidth;
+      }
+      n += 1;
+      track.style.transition = "";
+      track.style.transform = `translateX(${-n * 100}%)`;
+      dots.forEach((d, k) => d.classList.toggle("is-current", k === n % photos.length));
+      if (n === photos.length) {
+        track.addEventListener("transitionend", () => {
+          track.style.transition = "none";
+          track.style.transform = "translateX(0)";
+          n = 0;
+        }, { once: true });
+      }
     }, 4500);
   };
   setupSlides("shop-slides", SHOP_PHOTOS);
@@ -55,10 +72,22 @@
     yearEl.textContent = c ? c.year : "";
     textEl.textContent = c ? c.text : "";
   };
+  // テレビのまとまりの高さは、年代の行がある状態（1〜5つ目）で1回だけ測る。
+  // 6つ目では年代の行を詰めるので高さが変わるが、その高さを計算に使うと、
+  // 5つ目と6つ目の境目で「高さが変わる→進み具合が変わる→チャンネルが戻る」をくり返してしまうため
+  const sticky = scroller.querySelector(".tv-sticky");
+  let baseH = 0, lastW = 0;
+  const measure = () => {
+    const wasLast = scroller.classList.contains("is-last");
+    scroller.classList.remove("is-last");
+    baseH = sticky.offsetHeight;
+    scroller.classList.toggle("is-last", wasLast);
+    // 画面の縦の真ん中に止める位置は CSS（100svh）で決める。スクロール中に変わらない
+    scroller.style.setProperty("--tv-h", `${baseH}px`);
+  };
   const onScroll = () => {
     const r = scroller.getBoundingClientRect();
-    const sticky = scroller.querySelector(".tv-sticky");
-    const range = r.height - sticky.offsetHeight;
+    const range = r.height - baseH;
     const top = parseFloat(getComputedStyle(sticky).top) || 0;
     const p = Math.min(Math.max((top - r.top) / range, 0), 0.999);
     show(Math.floor(p * count));
@@ -69,16 +98,16 @@
     ticking = true;
     requestAnimationFrame(() => { onScroll(); ticking = false; });
   }, { passive: true });
-  // テレビを画面の縦の真ん中に止める（下に大きな空きが出ないように）
-  const sticky = scroller.querySelector(".tv-sticky");
-  const place = () => {
-    const header = document.querySelector(".site-header").offsetHeight;
-    const free = window.innerHeight - header - sticky.offsetHeight;
-    sticky.style.top = `${header + Math.max(16, free / 2)}px`;
-    onScroll();
-  };
-  window.addEventListener("resize", place);
-  place();
+  // スマホでアドレスバーが出入りしても測り直さない（横幅が変わったときだけ測り直す）
+  window.addEventListener("resize", () => {
+    if (window.innerWidth === lastW) return;
+    lastW = window.innerWidth;
+    measure(); onScroll();
+  });
+  lastW = window.innerWidth;
+  measure();
+  onScroll();
+  document.fonts && document.fonts.ready.then(() => { measure(); onScroll(); });
 
   // QRから来たとき：URLの ?item= のおみやげの説明を開いた状態で出す。右上のボタンで開き直せる
   const souvenir = new URLSearchParams(location.search).get("item");

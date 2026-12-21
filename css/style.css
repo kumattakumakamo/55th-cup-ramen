@@ -186,17 +186,22 @@ p, h1, h2, h3, ul { margin: 0; }
 .cm-thumb .thumb svg { width: 28px; height: 28px; }
 .marquee.is-pkg .marquee-track { gap: var(--s3); animation-duration: 40s; }
 
-/* ---------- 3枚の写真が自動で切り替わるスライドショー ---------- */
-.slides { position: relative; aspect-ratio: 4 / 3; border-radius: 4px; overflow: hidden; }
-.slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
-.slide.is-current { opacity: 1; }
+/* 1枚のカードの中の、Shop と Museum & Free Space */
+.sub-block { scroll-margin-top: calc(var(--header-h) + var(--s2)); }
+.sub-block + .sub-block { margin-top: var(--s4); }
+.sub-block .t-section + * { margin-top: var(--s3); }
+
+/* ---------- 3枚の写真が自動で切り替わるスライドショー（右から左へすべって替わる） ---------- */
+.slides { aspect-ratio: 4 / 3; border-radius: 4px; overflow: hidden; }
+.slides-track { display: flex; height: 100%; transition: transform .9s cubic-bezier(.6, 0, .3, 1); }
+.slide { flex: 0 0 100%; height: 100%; }
 .dots { display: flex; justify-content: center; gap: var(--s1); margin-top: var(--s2); }
 .dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--color-outline); transition: background .6s; }
 .dots span.is-current { background: var(--color-on-surface); }
 
 /* ---------- History：テレビの枠を止めたまま、スクロールでチャンネルが替わる ---------- */
 .tv-scroller { height: calc(var(--channels, 6) * 55svh); }
-.tv-sticky { position: sticky; top: calc(var(--header-h) + var(--s3)); padding-top: var(--s2); }
+.tv-sticky { position: sticky; top: calc(var(--header-h) + max(var(--s2), (100svh - var(--header-h) - var(--tv-h, 520px)) / 2)); padding-top: var(--s2); }
 .tv {
   position: relative; display: flex; gap: var(--s2);
   padding: var(--s2); border-radius: 20px;
@@ -276,5 +281,5 @@ p, h1, h2, h3, ul { margin: 0; }
   .reveal, .reveal.is-visible { opacity: 1; transform: none; transition: none; }
   .marquee { overflow-x: auto; }
   .marquee-track { animation: none; }
-  .tv-strip, .slide { transition: none; }
+  .tv-strip, .slides-track { transition: none; }
 }
