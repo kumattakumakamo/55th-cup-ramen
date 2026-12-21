@@ -105,10 +105,11 @@
     };
     requestAnimationFrame(tick);
   };
-  fillMarquee("cm-marquee", CM_ITEMS.map((id) => {
+  fillMarquee("cm-marquee", CM_ITEMS.map((id, n) => {
     const it = findItem(id);
+    const bg = CM_THUMBS[n] ? ` style="background-image:url('${CM_THUMBS[n]}')"` : "";
     return `<button class="cm-thumb" type="button" data-item="${it.id}" aria-label="${escapeHtml(it.name)}のCM">
-      <span class="thumb">${icon("play")}</span></button>`;
+      <span class="thumb"${bg}>${icon("play")}</span></button>`;
   }).join(""));
   fillMarquee("pkg-marquee", LINEUP_ITEMS.map((id) => {
     const it = findItem(id);
@@ -121,7 +122,10 @@
   const setupSlides = (id, photos) => {
     const box = document.getElementById(id);
     const n = photos.length;
-    const slide = (p) => `<div class="slide placeholder">写真：${escapeHtml(p)}</div>`;
+    // 写真があれば写真、まだなければ灰色の仮の箱
+    const slide = (p) => p.src
+      ? `<div class="slide"><img src="${p.src}" alt="${escapeHtml(p.alt)}" draggable="false"></div>`
+      : `<div class="slide placeholder">写真：${escapeHtml(p)}</div>`;
     box.innerHTML = `<div class="slides"><div class="slides-track">${slide(photos[n - 1])}${photos.map(slide).join("")}${slide(photos[0])}</div></div>
       <div class="dots" aria-hidden="true">${photos.map((_, i) => `<span${i === 0 ? ' class="is-current"' : ""}></span>`).join("")}</div>`;
     const frame = box.querySelector(".slides"), track = box.querySelector(".slides-track"), dots = box.querySelectorAll(".dots span");
@@ -185,8 +189,10 @@
   const yearEl = scroller.querySelector(".tv-year"), textEl = scroller.querySelector(".tv-text");
   const count = TV_CHANNELS.length + 1; // 6つ目は「もっと見る」
   const knobs = scroller.querySelectorAll(".tv-knobs i");
-  strip.innerHTML = TV_CHANNELS.map((c) => `<div class="channel placeholder">${escapeHtml(c.screen)}</div>`).join("")
-    + `<a class="channel more" href="furikaeru.html">もっと見る →</a>`;
+  strip.innerHTML = TV_CHANNELS.map((c) => c.img
+      ? `<div class="channel"><img src="${c.img}" alt="${escapeHtml(c.year + "、" + c.text)}"></div>`
+      : `<div class="channel placeholder">${escapeHtml(c.screen)}</div>`).join("")
+    + `<a class="channel more" href="furikaeru.html"><span>もっと見る</span></a>`;
   scroller.style.setProperty("--channels", count);
   let current = -1;
   const show = (i) => {

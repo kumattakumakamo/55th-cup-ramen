@@ -27,7 +27,7 @@
     <div class="year-row">
       <p class="year">${escapeHtml(t.year)}</p>
       <div class="content">
-        <div class="photo placeholder">当時の写真・広告</div>
+        ${t.img ? `<img class="photo" src="${t.img}" alt="${escapeHtml(t.year + "：" + t.text)}">` : `<div class="photo placeholder">当時の写真・広告</div>`}
         <p class="t-note">${escapeHtml(t.text)}</p>
       </div>
     </div>`).join("");

@@ -15,7 +15,7 @@
 
   <!-- ファーストビュー：画面いっぱいの画像に見出しを重ねる。スクロールしても動かない -->
   <section class="hero">
-    <div class="hero-image"><div id="shelf"></div></div>
+    <div class="hero-image"><img src="assets/photos/hero-shelf.jpg" alt="当時のパッケージで復刻されたカップ麺が並ぶ棚"></div>
     <h1 class="t-page">カップラーメン<br>55周年</h1>
     <button class="souvenir-again" id="souvenir-again" type="button" hidden>おみやげについて<br>もう一度見る</button>
   </section>
@@ -70,9 +70,10 @@
           <p class="tv-text"></p>
           <!-- パッケージだけが右から左へ流れ続ける。テレビといっしょに画面に止まる。押すとその商品の紹介 -->
           <div class="marquee is-pkg" id="pkg-marquee" data-speed="38"><div class="marquee-track"></div></div>
+          <!-- 流れるパッケージのすぐ下に、縁取りのない文字だけのボタン。テレビといっしょに最初から見えている -->
+          <div class="to-list"><a class="link-text" href="rekidai.html">歴代のラーメンを見る</a></div>
         </div>
       </div>
-      <div class="to-list"><a class="link-row" href="rekidai.html">歴代のラーメンを見る</a></div>
     </section>
   </main>
 </div>
@@ -81,7 +82,6 @@
 <script src="js/common.js"></script>
 <script>
   document.getElementById("header").outerHTML = renderHeader();
-  document.getElementById("shelf").outerHTML = renderShelf();
   setupMenu();
   setupItemPopup();
   setupReveal();
