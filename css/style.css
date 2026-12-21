@@ -283,3 +283,11 @@ p, h1, h2, h3, ul { margin: 0; }
   .marquee-track { animation: none; }
   .tv-strip, .slides-track { transition: none; }
 }
+
+/* ===== 仮：メイン（#906520）と補足の文字（#7D6644）だった文字を、文字（#52360F）にそろえて試す =====
+   戻すときは、この塊をまるごと消す（コミット「仮：メインと補足の文字を…」を取り消してもよい） */
+.t-page, .t-section,
+.link-row, .seal,
+.t-note, .placeholder { color: var(--color-on-surface); }
+.link-row::before { background: var(--color-on-surface); }
+.link-row::after { border-color: var(--color-on-surface); }

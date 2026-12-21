@@ -85,12 +85,96 @@
     // 画面の縦の真ん中に止める位置は CSS（100svh）で決める。スクロール中に変わらない
     scroller.style.setProperty("--tv-h", `${baseH}px`);
   };
+
+  // ---- 1回のスクロールで、チャンネルは必ず1つだけ進む（戻る） ----
+  // テレビが止まっている範囲（region）の中では、ホイールや指の動きの量は見ずに向きだけを見て、1つずつ替える。
+  // 替えたら、その動きが止まるまで（指を離すまで／ホイールの惰性が止まるまで）次は受け付けない。
+  const geo = () => {
+    const stickyTop = parseFloat(getComputedStyle(sticky).top) || 0;
+    const start = scroller.getBoundingClientRect().top + window.scrollY - stickyTop; // 1つ目が始まる位置
+    const range = scroller.offsetHeight - baseH;                                       // 止まっている間のスクロール量
+    return { start, end: start + range, seg: range / count };
+  };
+  const targetY = (k) => { const g = geo(); return g.start + (k + 0.5) * g.seg; };
+  const channelAt = (y) => { const g = geo(); return Math.min(Math.max(Math.floor((y - g.start) / g.seg), 0), count - 1); };
+  const inRegion = (y) => { const g = geo(); return y >= g.start && y <= g.end; };
+
+  let programmatic = false;
+  const jumpTo = (k, stopMomentum = false) => {
+    show(k);
+    programmatic = true;
+    // 指をはじいた勢い（慣性）で動いているときは、いったんスクロールを止めて勢いを消す
+    if (stopMomentum) document.documentElement.style.overflow = "hidden";
+    window.scrollTo({ top: targetY(k), behavior: "instant" });
+    setTimeout(() => {
+      if (stopMomentum) document.documentElement.style.overflow = "";
+      programmatic = false;
+    }, 150);
+  };
+
+  // 1つの動きのあいだは次を受け付けない
+  let lockAt = 0, lastInput = 0;
+  const LOCK_MIN = 700, QUIET = 220;
+  const locked = (now) => lockAt && (now - lockAt < LOCK_MIN || now - lastInput < QUIET);
+  const lock = (now) => { lockAt = now; lastInput = now; };
+
+  // 端（1つ目で上へ、6つ目で下へ）では止めずに、ふつうにスクロールして出ていける
+  const leaving = (dir) => (current === 0 && dir < 0) || (current === count - 1 && dir > 0);
+
+  window.addEventListener("wheel", (e) => {
+    const now = performance.now();
+    const d = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1);
+    if (!d) return;
+    const y = window.scrollY, g = geo(), dir = Math.sign(d);
+    const inside = inRegion(y);
+    const crossDown = y < g.start && y + d > g.start;
+    const crossUp = y > g.end && y + d < g.end;
+    if (locked(now)) {
+      if (inside || crossDown || crossUp) { e.preventDefault(); lastInput = now; }
+      return;
+    }
+    lockAt = 0;
+    if (inside) {
+      if (leaving(dir)) return;
+      e.preventDefault(); lock(now); jumpTo(current + dir);
+    } else if (crossDown) {
+      e.preventDefault(); lock(now); jumpTo(0);          // 上から入ってきたら、必ず1つ目から
+    } else if (crossUp) {
+      e.preventDefault(); lock(now); jumpTo(count - 1);  // 下から戻ってきたら、必ず6つ目から
+    }
+  }, { passive: false });
+
+  let touchY = null, touchDone = false;
+  window.addEventListener("touchstart", (e) => {
+    touchY = e.touches[0].clientY;
+    // テレビの外から指を動かし始めて入ってきたときは、その指の動きではチャンネルを替えない（入った側の端で止める）
+    touchDone = !inRegion(window.scrollY);
+  }, { passive: true });
+  window.addEventListener("touchmove", (e) => {
+    if (touchY === null || !inRegion(window.scrollY)) return;
+    const dy = touchY - e.touches[0].clientY;
+    if (touchDone) { e.preventDefault(); return; }
+    if (Math.abs(dy) < 24) { e.preventDefault(); return; }
+    const dir = Math.sign(dy);
+    if (leaving(dir)) return;
+    e.preventDefault(); touchDone = true; jumpTo(current + dir);
+  }, { passive: false });
+  window.addEventListener("touchend", () => { touchY = null; touchDone = false; }, { passive: true });
+
+  // それ以外のスクロール（勢いのついた指のスクロールで入ってきたとき、キーボード、スクロールバー）でも、1つずつしか進めない
+  let wasRegion = false;
   const onScroll = () => {
-    const r = scroller.getBoundingClientRect();
-    const range = r.height - baseH;
-    const top = parseFloat(getComputedStyle(sticky).top) || 0;
-    const p = Math.min(Math.max((top - r.top) / range, 0), 0.999);
-    show(Math.floor(p * count));
+    const y = window.scrollY, inside = inRegion(y);
+    if (programmatic) { wasRegion = inside; return; }
+    if (!inside) {
+      show(y < geo().start ? 0 : count - 1);
+    } else if (!wasRegion) {
+      jumpTo(y - geo().start < geo().seg * count / 2 ? 0 : count - 1, true); // 外から飛び込んできたら、入った側の端から
+    } else {
+      const k = channelAt(y);
+      if (k !== current) jumpTo(current + Math.sign(k - current), true);
+    }
+    wasRegion = inside;
   };
   let ticking = false;
   window.addEventListener("scroll", () => {
@@ -102,12 +186,13 @@
   window.addEventListener("resize", () => {
     if (window.innerWidth === lastW) return;
     lastW = window.innerWidth;
-    measure(); onScroll();
+    measure();
   });
   lastW = window.innerWidth;
   measure();
-  onScroll();
-  document.fonts && document.fonts.ready.then(() => { measure(); onScroll(); });
+  wasRegion = inRegion(window.scrollY);
+  show(wasRegion ? channelAt(window.scrollY) : (window.scrollY < geo().start ? 0 : count - 1));
+  document.fonts && document.fonts.ready.then(measure);
 
   // QRから来たとき：URLの ?item= のおみやげの説明を開いた状態で出す。右上のボタンで開き直せる
   const souvenir = new URLSearchParams(location.search).get("item");
