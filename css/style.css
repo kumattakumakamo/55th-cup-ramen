@@ -291,3 +291,8 @@ p, h1, h2, h3, ul { margin: 0; }
 .t-note, .placeholder { color: var(--color-on-surface); }
 .link-row::before { background: var(--color-on-surface); }
 .link-row::after { border-color: var(--color-on-surface); }
+
+/* ===== 仮：テレビの本体と脚を文字の色（#52360F）に、台紙をネイビー（#1C3D60）にして試す =====
+   戻すときは、この塊をまるごと消す */
+.tv, .tv-legs span { background: var(--color-on-surface); }
+.story { background: var(--color-primary); }

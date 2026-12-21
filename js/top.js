@@ -105,11 +105,16 @@
     programmatic = true;
     // 指をはじいた勢い（慣性）で動いているときは、いったんスクロールを止めて勢いを消す
     if (stopMomentum) document.documentElement.style.overflow = "hidden";
-    window.scrollTo({ top: targetY(k), behavior: "instant" });
-    setTimeout(() => {
-      if (stopMomentum) document.documentElement.style.overflow = "";
-      programmatic = false;
-    }, 150);
+    try {
+      // scrollTo(x, y) の形で呼ぶ。{ behavior: "instant" } は iPhone の Safari の一部で使えず、
+      // そこで止まると「スクロールを止めたまま元に戻らない」状態になっていた
+      window.scrollTo(0, targetY(k));
+    } finally {
+      setTimeout(() => {
+        if (stopMomentum) document.documentElement.style.overflow = "";
+        programmatic = false;
+      }, 150);
+    }
   };
 
   // 1つの動きのあいだは次を受け付けない
