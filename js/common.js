@@ -102,6 +102,16 @@
     el.querySelector(".scrim").addEventListener("click", close);
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && el.classList.contains("is-open")) close(); });
 
+    // 当時のCMの帯に出ている一杯なら、帯と同じサムネイルをCMの枠に出す
+    const cmButton = (id) => {
+      const n = (window.CM_ITEMS || []).indexOf(id);
+      const thumb = n >= 0 && window.CM_THUMBS ? CM_THUMBS[n] : "";
+      const label = `<span class="cm-label">${icon("play")}<span>当時のCMを再生</span></span>`;
+      return thumb
+        ? `<button class="cm has-thumb" type="button" style="background-image:url('${thumb}')">${label}</button>`
+        : `<button class="cm" type="button">${label}</button>`;
+    };
+
     window.openItem = (id, opts = {}) => {
       const it = findItem(id);
       if (!it) return;
@@ -115,7 +125,7 @@
           </div>
         </div>
         <p class="t-body">${escapeHtml(it.desc)}</p>
-        <div class="cm-box"><button class="cm" type="button">${icon("play")}<span>当時のCMを再生</span></button></div>`;
+        <div class="cm-box">${cmButton(id)}</div>`;
       // 「とじる」ボタンは置かない。ポップアップの外（暗い幕）を押すか、Esc で閉じる
       el.classList.add("is-open");
       lockScroll(true);

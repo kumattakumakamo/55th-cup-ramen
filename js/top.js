@@ -109,7 +109,7 @@
     const it = findItem(id);
     const bg = CM_THUMBS[n] ? ` style="background-image:url('${CM_THUMBS[n]}')"` : "";
     return `<button class="cm-thumb" type="button" data-item="${it.id}" aria-label="${escapeHtml(it.name)}のCM">
-      <span class="thumb"${bg}>${icon("play")}</span></button>`;
+      <span class="thumb"${bg}>${icon("play")}${it.img ? `<img class="cm-pkg" src="${it.img}" alt="" draggable="false">` : ""}</span></button>`;
   }).join(""));
   fillMarquee("pkg-marquee", LINEUP_ITEMS.map((id) => {
     const it = findItem(id);

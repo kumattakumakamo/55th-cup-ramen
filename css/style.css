@@ -487,3 +487,73 @@ body { background: var(--color-mat); }
 .popup .name-year { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 /* 商品名は、シリーズ名と味の名前で行を分け、言葉の途中では折り返さない */
 .popup .t-name .name-line { display: block; word-break: keep-all; }
+
+/* ファーストビュー：自動販売機の写真。タイトルの後ろだけを台紙の色でぼかして消し、ほかは写真のまま見せる
+   タイトルは左上（左下に置く案は見比べて不採用） */
+.hero-image { background: var(--color-home); }
+.hero-image img { object-position: 55% center; }
+.hero-title { right: auto; display: flex; flex-direction: column; gap: 2px; }
+.hero-title-small { font-size: 22px; line-height: 1.3; letter-spacing: .04em; }
+.hero-title-big { font-size: 52px; line-height: 1; display: flex; align-items: baseline; }
+.hero-55 { font-size: 96px; line-height: 1; color: #D32B1F; letter-spacing: -.02em; margin-right: 4px; }
+.hero-image::after {
+  content: ""; position: absolute; left: 0; width: 100%; height: 46%; pointer-events: none;
+  background: radial-gradient(ellipse 120% 90% at 0% 0%, var(--color-home) 0%, var(--color-home) 50%, rgba(255, 238, 225, .7) 62%, rgba(255, 238, 225, 0) 100%);
+}
+.hero.is-title-top .hero-image::after { top: 0; }
+.hero.is-title-top .hero-title { top: 28px; transform: none; }
+
+/* ファーストビュー：「周年」が自動販売機のオレンジにかからないように、写真を下へずらす（下にはみ出た分は隠す）。
+   自販機の上の端は写真の高さの約19%の位置にあるので、「タイトルの下（約176px）」より下に来る分だけずらす。
+   ずらしてできた上のすき間は、写真の上の端を台紙の色へぼかしてつなぐ */
+.hero-image { overflow: hidden; }
+.hero-image img {
+  translate: 0 max(0px, calc(176px - 19%));
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 14%);
+}
+
+/* ファーストビュー：下にスクロールしてね、の印。台紙の色の丸に白いフチ、少し傾けてステッカーのように貼る。
+   丸の地があるので、写真を消さずに読める。中の「∨」だけがゆっくり上下する */
+.scroll-cue {
+  position: absolute; z-index: 1; bottom: 20px; left: 50%; translate: -50% 0; rotate: -8deg;
+  width: 76px; height: 76px; border-radius: 50%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  background: var(--color-home); color: var(--color-on-surface);
+  box-shadow: 0 0 0 5px var(--color-surface);
+  filter: drop-shadow(1px 3px 2px rgba(48, 13, 9, .5));
+}
+.scroll-cue b { font-size: 12px; letter-spacing: .12em; line-height: 1; }
+.scroll-cue svg { width: 22px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; animation: scroll-cue 1.6s ease-in-out infinite; }
+@keyframes scroll-cue { 0%, 100% { translate: 0 -2px; } 50% { translate: 0 3px; } }
+@media (prefers-reduced-motion: reduce) { .scroll-cue svg { animation: none; } }
+
+/* 商品紹介のCMの枠：サムネイルがある一杯は、CMの帯と同じ写真を敷き、その上に「当時のCMを再生」を台紙の色の丸い札で重ねる */
+.popup .cm .cm-label { display: inline-flex; align-items: center; gap: 6px; }
+.popup .cm.has-thumb { background-size: cover; background-position: center; border: 0; }
+.popup .cm.has-thumb .cm-label {
+  padding: 8px 14px; border-radius: 999px; background: var(--color-home);
+  box-shadow: 0 1px 4px rgba(48, 13, 9, .35); color: var(--color-primary);
+}
+
+/* ファーストビューの「SCROLL」の丸：上に中・小の丸をつなげて、上から下へ流れてきたように見せる（同じ台紙の色・白いフチ） */
+.scroll-cue .bead {
+  position: absolute; left: 50%; border-radius: 50%;
+  background: var(--color-home); box-shadow: 0 0 0 4px var(--color-surface);
+}
+.scroll-cue .bead.is-m { width: 8px; height: 8px; margin-left: -4px; top: -26px; box-shadow: 0 0 0 2px var(--color-surface); }
+.scroll-cue .bead.is-s { width: 4px; height: 4px; margin-left: -2px; top: -44px; box-shadow: 0 0 0 1.5px var(--color-surface); }
+
+/* 当時のCMの帯：サムネイルの右下に、そのCMの商品パッケージをワンポイントで貼る */
+.cm-thumb .thumb { position: relative; }
+.cm-thumb .cm-pkg {
+  position: absolute; right: 6px; bottom: 4px; width: 40px; height: auto; rotate: 6deg;
+  filter: drop-shadow(1px 2px 1px rgba(48, 13, 9, .45)); pointer-events: none; user-select: none;
+}
+/* パッケージはサムネイルの枠から少しはみ出させる（右と下に） */
+.cm-thumb, .cm-thumb .thumb { overflow: visible; }
+.cm-thumb .cm-pkg { right: -10px; bottom: -8px; width: 44px; }
+.marquee.is-cm .marquee-track { padding-bottom: 14px; padding-right: 14px; }
+/* History の流れるパッケージ：少し大きくする（64px → 100px） */
+.marquee.is-pkg .pkg { width: 100px; height: 100px; }
+.marquee.is-pkg .marquee-track { gap: 14px; }
